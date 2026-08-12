@@ -1,4 +1,5 @@
 import os, sys
+# sys.path.append("/home/tr/anaconda3/envs/LightSim/lib/python3.8/site-packages")
 import pybind11
 
 from distutils.core import setup, Extension
@@ -16,7 +17,9 @@ ext_modules = [
         'Bus.cpp'             ,'DeMux.cpp'            ,'FunctionUnit.cpp'           ,'MaxPooling.cpp'       ,'neurosim.cpp','Precharger.cpp',
         'SarADC.cpp'          ,'SRAMWriteDriver.cpp'  ,'Tile.cpp'                   ,'RecfgAdderTree.cpp'   ,'Multiplier.cpp'
         ],
-        # use the  pybind11 path in your computer
+
+    include_dirs = ['/home/tr/anaconda3/envs/LightSim/lib/python3.8/site-packages/pybind11/include'],
+    # use the  pybind11 path in your computer
         
     language='c++',
     ),
