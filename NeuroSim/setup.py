@@ -1,27 +1,29 @@
-import os, sys
-# sys.path.append("/home/tr/anaconda3/envs/LightSim/lib/python3.8/site-packages")
-import pybind11
+# NeuroSim/setup.py
+# Builds the `neurosim` Python extension (pybind11 binding in neurosim.cpp).
+# Install with:  pip install --no-build-isolation ./NeuroSim   (run from the repo root)
 
-from distutils.core import setup, Extension
-from distutils import sysconfig
+import pybind11
+from setuptools import setup, Extension
+
+SOURCES = [
+    'Adder.cpp', 'Chip.cpp', 'DFF.cpp', 'global.cpp', 'MultilevelSAEncoder.cpp',
+    'ProcessingUnit.cpp', 'SenseAmp.cpp', 'SubArray.cpp', 'VoltageSenseAmp.cpp', 'AdderTree.cpp', 'Comparator.cpp',
+    'DRAM.cpp', 'HTree.cpp', 'MultilevelSenseAmp.cpp', 'NewMux.cpp', 'ShiftAdd.cpp',
+    'SwitchMatrix.cpp', 'WLDecoderOutput.cpp', 'BitShifter.cpp', 'CurrentSenseAmp.cpp', 'formula.cpp', 'LevelShifter.cpp',
+    'NewSwitchMatrix.cpp', 'ReadCircuit.cpp', 'Sigmoid.cpp', 'Technology.cpp', 'WLNewDecoderDriver.cpp', 'Buffer.cpp', 'DecoderDriver.cpp',
+    'funcs.cpp', 'Mux.cpp', 'Param.cpp', 'RowDecoder.cpp', 'SramNewSA.cpp',
+    'Bus.cpp', 'DeMux.cpp', 'FunctionUnit.cpp', 'MaxPooling.cpp', 'neurosim.cpp', 'Precharger.cpp',
+    'SarADC.cpp', 'SRAMWriteDriver.cpp', 'Tile.cpp', 'RecfgAdderTree.cpp', 'Multiplier.cpp',
+]
 
 ext_modules = [
     Extension(
-    'neurosim',
-        ['Adder.cpp'          ,'Chip.cpp'             ,'DFF.cpp'                    ,'global.cpp'           ,'MultilevelSAEncoder.cpp',
-        'ProcessingUnit.cpp'  ,'SenseAmp.cpp'         ,'SubArray.cpp'               ,'VoltageSenseAmp.cpp'  ,'AdderTree.cpp' ,'Comparator.cpp',
-        'DRAM.cpp'            ,'HTree.cpp'            ,'MultilevelSenseAmp.cpp'     ,'NewMux.cpp'           ,'ShiftAdd.cpp',   
-        'SwitchMatrix.cpp'    ,'WLDecoderOutput.cpp'  ,'BitShifter.cpp'             ,'CurrentSenseAmp.cpp'  ,'formula.cpp' ,'LevelShifter.cpp',
-        'NewSwitchMatrix.cpp' ,'ReadCircuit.cpp'      ,'Sigmoid.cpp'                ,'Technology.cpp'       ,'WLNewDecoderDriver.cpp' ,'Buffer.cpp' ,'DecoderDriver.cpp',
-        'funcs.cpp'           ,'Mux.cpp'              ,'Param.cpp'                  ,'RowDecoder.cpp'       ,'SramNewSA.cpp',
-        'Bus.cpp'             ,'DeMux.cpp'            ,'FunctionUnit.cpp'           ,'MaxPooling.cpp'       ,'neurosim.cpp','Precharger.cpp',
-        'SarADC.cpp'          ,'SRAMWriteDriver.cpp'  ,'Tile.cpp'                   ,'RecfgAdderTree.cpp'   ,'Multiplier.cpp'
-        ],
-
-    include_dirs = ['/home/tr/anaconda3/envs/LightSim/lib/python3.8/site-packages/pybind11/include'],
-    # use the  pybind11 path in your computer
-        
-    language='c++',
+        'neurosim',
+        SOURCES,
+        include_dirs=[pybind11.get_include()],   # portable: works on any machine
+        language='c++',
+        extra_compile_args=['-std=c++0x', '-O3', '-fopenmp', '-w'],  # same flags as the makefile
+        extra_link_args=['-fopenmp'],
     ),
 ]
 

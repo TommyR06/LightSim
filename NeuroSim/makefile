@@ -40,12 +40,12 @@
 
 MAINS := main.cpp
 ALLSRC := $(wildcard *.cpp)
-SRC := $(filter-out $(MAINS),$(ALLSRC))
+SRC := $(filter-out $(MAINS) neurosim.cpp,$(ALLSRC))
 ALLOBJ := $(ALLSRC:.cpp=.o)
 OBJ := $(SRC:.cpp=.o)
 
 CXX := g++
-CXXFLAGS := -fopenmp -O3 -std=c++0x -w $(shell python3 -m pybind11 --includes)	# -w disables warnings
+CXXFLAGS := -fopenmp -O3 -std=c++0x -w	# -w disables warnings
 .PHONY: all clean
 all: $(MAINS:.cpp=)
 
