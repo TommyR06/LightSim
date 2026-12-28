@@ -11,7 +11,7 @@
     "CLAUDE_CONFIG_DIR": "/home/dev/.claude"
   },
 
-  "postCreateCommand": "pip install --no-cache-dir -r requirements.txt && cd NeuroSim && make",
+  "postCreateCommand": "pip install --no-cache-dir -r requirements.txt && pip install --no-build-isolation ./NeuroSim && make -C NeuroSim",
 
   "customizations": {
     "vscode": {
