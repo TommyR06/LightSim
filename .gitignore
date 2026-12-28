@@ -1,0 +1,7 @@
+
+# build outputs and caches
+NeuroSim/main
+NeuroSim/.depend
+NeuroSim/build/
+NeuroSim/*.egg-info/
+__pycache__/
