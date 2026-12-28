@@ -12,7 +12,7 @@ LightSim/
 ├── README.md                        
 ├── requirements.txt  
 ├── environment.yml                 
-├── NeuroSim/                        # NeuroSim v1.3 backend
+├── NeuroSim/                        # NeuroSim V1.5 backend
 └── src/
     └── MZI_ADEPT/
         ├── MZI.py                   # main simulation script
@@ -59,11 +59,15 @@ conda activate lightsim
 pip install -r requirements.txt
 ```
 
-### 3. Compile the NeuroSim v1.3 Backend
+### 3. Compile the NeuroSim V1.5 Backend
 
 LightSim depends on NeuroSim as the underlying C++ backend for electronic device/circuit modeling.
 
-> **Reference**: [MICSim V1.0 — 3. Compile the NeuroSim v1.3 Backend](https://github.com/MICSim-official/MICSim_V1.0#3-compile-the-neurosim-v13-backend)
+```bash
+pip install --no-build-isolation ./NeuroSim
+```
+
+See [NeuroSim/readme.md](NeuroSim/readme.md) for its origin and the changes made for LightSim. Tested with Python 3.11.
 
 
 ### 4. Run Simulation

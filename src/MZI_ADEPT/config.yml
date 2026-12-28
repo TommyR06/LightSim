@@ -48,6 +48,12 @@ noc:
 wire:
   prevent_overflow: false
 
+# Fraction of interconnect wires that switch per transfer (scales bus and H-tree energy).
+# 0.5 = random data. NeuroSim recommends an input value of 0.18 for VGG8 on CIFAR-10.
+interconnect:
+  input_toggle: 0.5
+  output_toggle: 0.5
+
 
 ########## ADEPT
 

@@ -4,7 +4,8 @@
 |---|---|
 | `smoke_test.sh` | Checks the devcontainer, the NeuroSim build and the default simulation |
 | `check_reference.py` | Runs `MZI.py` and compares its output with the saved reference |
-| `reference/lenet5_default.txt` | Output of the default LeNet-5 run with the unmodified upstream model |
+| `test_neurosim.py` | Checks the `neurosim` module: all technology nodes, units, repeatable results |
+| `reference/lenet5_default.txt` | Output of the default LeNet-5 run with NeuroSim V1.5 |
 
 Run everything from the repo root, inside the container:
 

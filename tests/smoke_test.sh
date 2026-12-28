@@ -56,6 +56,8 @@ print("loaded:", neurosim.__file__)
 sys.exit(os.path.dirname(os.path.realpath(neurosim.__file__)) == os.path.realpath(sys.argv[1]))
 ' "$REPO/NeuroSim"
 
+check "neurosim module tests"        python3 "$REPO/tests/test_neurosim.py"
+
 echo "== Claude login volume =="
 check "CLAUDE_CONFIG_DIR is set"     test "${CLAUDE_CONFIG_DIR:-}" = "/home/dev/.claude"
 check "config dir is writable"       bash -c 'touch /home/dev/.claude/.smoke && rm /home/dev/.claude/.smoke'

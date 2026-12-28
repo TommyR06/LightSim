@@ -53,7 +53,7 @@
 
 using namespace std;
 
-Param::Param() {
+Param::Param(int _technode, int _temp) {
 	/***************************************** user defined design options and parameters *****************************************/
 	operationmode = 2;     		// 1: conventionalSequential (Use several multi-bit RRAM as one synapse)
 								// 2: conventionalParallel (Use several multi-bit RRAM as one synapse)
@@ -124,9 +124,9 @@ Param::Param() {
 	
 	/*** conventional hardware design options ***/
 	clkFreq = 1e9;                      // Clock frequency
-	temp = 300;                         // Temperature (K)
+	temp = _temp;                         // Temperature (K)
 
-	technode = 22;					    // Technology node (nm)
+	technode = _technode;					    // Technology node (nm)
 	
 	// 1.4 update: Activation implementation option added
 	Activationtype=true; // true: SRAM, False: RRAM

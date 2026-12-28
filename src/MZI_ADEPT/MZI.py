@@ -181,6 +181,13 @@ class configuration():
         
         
         # set parameter
+        # Must come first: every NeuroSim class reads these global settings.
+        self.neurosim_param = neurosim.configure(self.technode, int(self.temp))
+        self.neurosim_param.inputtoggle = self.conf.interconnect.input_toggle
+        self.neurosim_param.outputtoggle = self.conf.interconnect.output_toggle
+        if self.conf.wire.prevent_overflow:
+            self.neurosim_param.unitLengthWireResistance = 1.0 # Use a small number to prevent numerical error for NeuroSim
+
         input_param = neurosim.InputParameter()
         input_param.temperature =  self.temp
         input_param.transistorType = neurosim.TransistorType.conventional
@@ -191,61 +198,23 @@ class configuration():
         
 
         StaticMVMCell = neurosim.MemCell()
+        # SRAM cell of the buffers
+        StaticMVMCell.widthAccessCMOS = self.neurosim_param.widthAccessCMOS
+        StaticMVMCell.widthSRAMCellNMOS = self.neurosim_param.widthSRAMCellNMOS
+        StaticMVMCell.widthSRAMCellPMOS = self.neurosim_param.widthSRAMCellPMOS
+        StaticMVMCell.minSenseVoltage = self.neurosim_param.minSenseVoltage
         self.input_param = input_param
         self.tech = tech
         self.StaticMVMCell = StaticMVMCell
         self.cell = StaticMVMCell 
-        self.conf.synchronous = False
 
 
 
 class Wire():
+    """Wire properties that NeuroSim uses for the configured technology node."""
     def __init__(self, conf):
-        self.conf = conf
-        self.technode = self.conf.hardware.tech_node # nm
-        
-        technode_to_wire_width = { # nm to nm
-            130: 175,
-            90:  110,
-            65:  105,
-            45:  80,
-            32:  56,
-            22:  40,
-            14:  25,
-            10:  18,
-            7:   18,
-        }
-        #Initialize interconnect wires
-        wiretable = {
-        175: [1.60, 2.20e-8], # for technode: 130
-        110: [1.60, 2.52e-8], # for technode: 90
-        105: [1.70, 2.68e-8], # for technode: 65
-        80:  [1.70, 3.31e-8], # for technode: 45
-        56:  [1.80, 3.70e-8], # for technode: 32
-        40:  [1.90, 4.03e-8], # for technode: 22
-        25:  [2.00, 5.08e-8], # for technode: 14
-        18:  [2.00, 6.35e-8], # for technode: 7, 10
-        }
-
-        if self.technode in technode_to_wire_width:
-            self.wireWidth = technode_to_wire_width[self.technode]
-        else:
-            available_technodes = sorted(technode_to_wire_width.keys(), reverse=True)
-            for tech in available_technodes:
-                if self.technode >= tech:
-                    self.wireWidth = technode_to_wire_width[tech]
-                    break
-            else:
-                self.wireWidth = 18
-
-        self.AR = wiretable[self.wireWidth][0]
-        self.Rho = wiretable[self.wireWidth][1]
-        self.Rho *= (1 + 0.00451 * abs(self.conf.hardware.temp - 300))
-
-        if self.conf.wire.prevent_overflow:
-            self.unitLengthWireResistance = 1.0 # Use a small number to prevent numerical error for NeuroSim
-        else:
-            self.unitLengthWireResistance = self.Rho / (self.wireWidth * 1e-9 * self.wireWidth * 1e-9 * self.AR)
+        self.wireWidth = conf.neurosim_param.wireWidth # nm
+        self.unitLengthWireResistance = conf.neurosim_param.unitLengthWireResistance # ohm/m
 
 
 class NetworkOnChip():
@@ -269,7 +238,7 @@ class NetworkOnChip():
         router_wid = np.sqrt(self.area_per_router)
         router_len = router_wid
         self.wire = Wire(self.conf)
-        self.link_model.Configure(neurosim.BusMode.HORIZONTAL, 1, 2, 0, self.flit_bits, 0, self.link_len, self.conf.clkFreq,self.wire.wireWidth, self.wire.unitLengthWireResistance,self.conf.synchronous)
+        self.link_model.Configure(neurosim.BusMode.HORIZONTAL, 1, 2, 0, self.flit_bits, 0, self.link_len, self.conf.clkFreq)
 
         
         self.cycle_time = 1 / self.clk_freq
@@ -293,7 +262,7 @@ class NetworkOnChip():
         num_flits = np.ceil(total_bits / self.flit_bits)
         E_hop_per_flit_router = self.conf.noc.power_router * self.cycle_time * self.conf.noc.router_pipeline_cycles
         self.link_model.CalculateArea(0, True) 
-        self.link_model.CalculatePower(self.flit_bits, 1)
+        self.link_model.CalculatePower(self.flit_bits, 1, False)
         E_hop_per_flit_link  = self.link_model.readDynamicEnergy
         self.readDynamicEnergy = (E_hop_per_flit_router + E_hop_per_flit_link) * self.avg_hop_count * num_flits
 
@@ -488,7 +457,7 @@ class Network():
 
             self.GhTree.CalculatePower(0, 0, x_end, y_end, self.TileArrayWidth / self.NumColOfTile,
                                          self.TileArrayWidth / self.NumColOfTile,buswidth_for_layer, 
-                                         np.ceil( numBitToLoadOut/ buswidth_for_layer))
+                                         np.ceil( numBitToLoadOut/ buswidth_for_layer) * self.conf.interconnect.input_toggle)
             self.energy_meter.update(self.GhTree.readDynamicEnergy, "network_ic_input")
 
 
@@ -521,7 +490,7 @@ class Network():
             self.latency_meter.update(self.GhTree.readLatency, "network_ic_output")
             self.GhTree.CalculatePower(0, 0, x_end, y_end, self.TileArrayWidth / self.NumColOfTile,
                                        self.TileArrayWidth / self.NumColOfTile, buswidth_for_layer,
-                                       np.ceil(numBitToLoadIn/ buswidth_for_layer))
+                                       np.ceil(numBitToLoadIn/ buswidth_for_layer) * self.conf.interconnect.output_toggle)
             self.energy_meter.update(self.GhTree.readDynamicEnergy, "network_ic_output")
 
 
@@ -879,7 +848,7 @@ class PhotoTile():
         
 
         self.HTree.CalculateLatency(0, 0, 1, 1, self.PhotoPE.height, self.PhotoPE.width, (numBitLoadin_write)/self.HTree.busWidth )
-        self.HTree.CalculatePower(0, 0, 1, 1, self.PhotoPE.height, self.PhotoPE.width, self.HTree.busWidth, (numBitLoadin_write)/self.HTree.busWidth )
+        self.HTree.CalculatePower(0, 0, 1, 1, self.PhotoPE.height, self.PhotoPE.width, self.HTree.busWidth, (numBitLoadin_write)/self.HTree.busWidth * self.conf.interconnect.input_toggle)
 
         writeLatency +=  self.HTree.readLatency
         writeDynamicEnergy +=  self.HTree.readDynamicEnergy
@@ -917,7 +886,7 @@ class PhotoTile():
 
 
         self.HTree.CalculateLatency(0, 0, 1, 1, self.PhotoPE.height, self.PhotoPE.width,(numBitToLoadIn)/self.HTree.busWidth )
-        self.HTree.CalculatePower(0, 0, 1, 1, self.PhotoPE.height, self.PhotoPE.width,self.HTree.busWidth,(numBitToLoadIn)/self.HTree.busWidth )
+        self.HTree.CalculatePower(0, 0, 1, 1, self.PhotoPE.height, self.PhotoPE.width,self.HTree.busWidth,(numBitToLoadIn)/self.HTree.busWidth * self.conf.interconnect.input_toggle)
         
         self.latency_meter.update(self.HTree.readLatency, "Tile_ic_input")
         self.energy_meter.update(self.HTree.readDynamicEnergy, "Tile_ic_input")
@@ -928,7 +897,7 @@ class PhotoTile():
         numBitToLoadOut = self.OPoutputprecision * input.shape[2] * weight.shape[1] * self.conf.model.batch_size
 
         self.HTree.CalculateLatency(0, 0, 1, 1, self.PhotoPE.height, self.PhotoPE.width,(numBitToLoadOut)/self.HTree.busWidth )
-        self.HTree.CalculatePower(0, 0, 1, 1, self.PhotoPE.height, self.PhotoPE.width,self.HTree.busWidth,(numBitToLoadOut)/self.HTree.busWidth )
+        self.HTree.CalculatePower(0, 0, 1, 1, self.PhotoPE.height, self.PhotoPE.width,self.HTree.busWidth,(numBitToLoadOut)/self.HTree.busWidth * self.conf.interconnect.output_toggle)
         
         self.latency_meter.update(self.HTree.readLatency, "Tile_ic_output")
         self.energy_meter.update(self.HTree.readDynamicEnergy, "Tile_ic_output")
@@ -997,13 +966,13 @@ class PhotoPE():
         self.wire = Wire(self.conf)
         self.bufferInputCore.Configure(int(self.conf.arch.pe_input_buffer_bit), self.conf.clkFreq) 
         
-        self.busInput.Configure(neurosim.BusMode.HORIZONTAL, self.NumRows, self.NumCols, 0, self.conf.businput.width,  self.PSA.height, self.PSA.width, self.conf.clkFreq,self.wire.wireWidth, self.wire.unitLengthWireResistance,self.conf.synchronous )
+        self.busInput.Configure(neurosim.BusMode.HORIZONTAL, self.NumRows, self.NumCols, 0, self.conf.businput.width,  self.PSA.height, self.PSA.width, self.conf.clkFreq )
 
         
         self.AdderTree.Configure(self.NumRows, int(self.outputprecision), self.outputwidth, self.conf.clkFreq) 
         self.outputprecision += np.log2(self.NumRows) 
 
-        self.busOutput.Configure(neurosim.BusMode.VERTICAL, self.NumRows, self.NumCols, 0, self.conf.busoutput.width, self.PSA.height, self.PSA.width, self.conf.clkFreq,self.wire.wireWidth, self.wire.unitLengthWireResistance,self.conf.synchronous)
+        self.busOutput.Configure(neurosim.BusMode.VERTICAL, self.NumRows, self.NumCols, 0, self.conf.busoutput.width, self.PSA.height, self.PSA.width, self.conf.clkFreq)
         self.bufferOutputCore.Configure(int(self.conf.arch.pe_output_buffer_bit), self.conf.clkFreq) 
 
 
@@ -1119,7 +1088,7 @@ class PhotoPE():
         self.bufferInputCore.CalculatePower(self.numBitLoadin_write/self.bufferInputCore.numDff, self.bufferInputCore.numDff, 0)
         
         self.busInput.CalculateLatency(self.numBitLoadin_write / self.busInput.busWidth)
-        self.busInput.CalculatePower(self.busInput.busWidth, self.numBitLoadin_write / self.busInput.busWidth)
+        self.busInput.CalculatePower(self.busInput.busWidth, self.numBitLoadin_write / self.busInput.busWidth, True)
 
         writeLatency += self.bufferInputCore.readLatency
         writeLatency += self.busInput.readLatency
@@ -1152,11 +1121,11 @@ class PhotoPE():
         self.energy_meter.update(self.bufferOutputCore.readDynamicEnergy, "PE_buffer_output")
         
         self.busInput.CalculateLatency(self.numBitLoadin / self.busInput.busWidth)
-        self.busInput.CalculatePower(self.busInput.busWidth, self.numBitLoadin / self.busInput.busWidth)
+        self.busInput.CalculatePower(self.busInput.busWidth, self.numBitLoadin / self.busInput.busWidth, True)
 
         self.busOutput.CalculateLatency(self.numBitLoadout / (self.NumRows * self.busOutput.busWidth))
 
-        self.busOutput.CalculatePower((self.NumRows * self.busOutput.busWidth), self.numBitLoadout / (self.NumRows * self.busOutput.busWidth))
+        self.busOutput.CalculatePower((self.NumRows * self.busOutput.busWidth), self.numBitLoadout / (self.NumRows * self.busOutput.busWidth), False)
 
         self.latency_meter.update(self.busInput.readLatency, "PE_ic_input")
         self.latency_meter.update(self.busOutput.readLatency, "PE_ic_output")
