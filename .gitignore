@@ -1,7 +1,13 @@
+# build outputs
+build/
+*.egg-info/
+*.so
+*.o
 
-# build outputs and caches
+# NeuroSim build outputs
 NeuroSim/main
 NeuroSim/.depend
-NeuroSim/build/
-NeuroSim/*.egg-info/
+
+# Python caches
 __pycache__/
+*.pyc
