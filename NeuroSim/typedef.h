@@ -44,6 +44,7 @@ namespace Type {	// To prevent name collision
 		SRAM,
 		RRAM,
 		FeFET,
+		Cap, //20250206 update
 	};
 }
 enum CellAccessType

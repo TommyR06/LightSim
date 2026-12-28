@@ -69,6 +69,7 @@ void SRAMWriteDriver::CalculateArea(double _newHeight, double _newWidth, AreaMod
 	} else {
 		double hInv, wInv;
 		// INV
+		// 1.4 update: (added explanation) Assume 3 inverters are used - 2 for driving BL, 1 for driving BL bar
 		CalculateGateArea(INV, 1, widthInvN, widthInvP, tech.featureSize*MAX_TRANSISTOR_HEIGHT, tech, &hInv, &wInv);
 		area = 0;
 		height = 0;
@@ -155,7 +156,7 @@ void SRAMWriteDriver::CalculatePower(double numWrite) {
 		leakage = CalculateGateLeakage(INV, 1, widthInvN, widthInvP, inputParameter.temperature, tech) * tech.vdd * 3 * numCol;
 
 		/* Write Dynamic energy */
-		// After the precharger precharges the BL and BL_bar to Vdd, the write driver only discharges one of them to zero, so there is no energy consumption on the BL and BL_bar
+		// Energy consumption due to charging and discharging of BL & BL_bar already accounted for in precharger.cpp
 		// Assuming the write data is 0, the energy consumption is on the output of 1st INV and the input of 2nd INV
 		writeDynamicEnergy = (capInvOutput + capInvInput) * tech.vdd * tech.vdd * MIN(numWriteCellPerOperationNeuro, numCol*activityColWrite);
 		writeDynamicEnergy *= numWrite;

@@ -105,7 +105,8 @@ void VoltageSenseAmp::CalculateLatency(double capInputLoad, double numRead) {
 	} else {
 		readLatency = 0;
 		readLatency += 2.3 * resPrecharge * capS1 + voltageSenseDiff * (capS1 + capNmosDrain + capInputLoad) / (cell.readVoltage/cell.resMemCellOn - cell.readVoltage/cell.resMemCellOff);
-		readLatency += 1/clkFreq * 2;	// Clock time for precharge and S/A enable
+		// Anni update: 
+		// readLatency += 1/clkFreq * 2;	// Clock time for precharge and S/A enable
 		
 		readLatency *= numRead;
 	}

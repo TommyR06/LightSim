@@ -40,9 +40,12 @@
 #include <iostream>
 #include "constant.h"
 #include "formula.h"
+#include "Param.h"
 #include "AdderTree.h"
 
 using namespace std;
+// Anni update
+extern Param *param;
 
 AdderTree::AdderTree(const InputParameter& _inputParameter, const Technology& _tech, const MemCell& _cell): inputParameter(_inputParameter), tech(_tech), cell(_cell), adder(_inputParameter, _tech, _cell), FunctionUnit() {
 	initialized = false;
@@ -52,7 +55,7 @@ void AdderTree::Initialize(int _numSubcoreRow, int _numAdderBit, int _numAdderTr
 	if (initialized)
 		cout << "[AdderTree] Warning: Already initialized!" << endl;
 	
-	numSubcoreRow = _numSubcoreRow;                  // # of row of subcore in the synaptic core // # of row in a PE? 
+	numSubcoreRow = _numSubcoreRow;                  // # of row of subcore in the synaptic core
 	numStage = ceil(log2(numSubcoreRow));            // # of stage of the adder tree, used for CalculateLatency ...
 	numAdderBit = _numAdderBit;                      // # of input bits of the Adder
 	numAdderTree = _numAdderTree;                    // # of Adder Tree
@@ -85,8 +88,7 @@ void AdderTree::CalculateArea(double _newHeight, double _newWidth, AreaModify _o
 		}
 		adder.Initialize(numAdderEachTree, numAdderTree, clkFreq);   
 		// dff.Initialize((numAdderBit+numStage)*numAdderTree, clkFreq);
-		//cout<<"inside adder tree "<<numAdderEachTree<<" "<<numAdderTree<<endl;
-		//cout<<"inside adder tree "<<adder.area<<endl;
+		
 		if (_newWidth && _option==NONE) {
 			adder.CalculateArea(NULL, _newWidth, NONE);
 			width = _newWidth;
@@ -101,8 +103,6 @@ void AdderTree::CalculateArea(double _newHeight, double _newWidth, AreaModify _o
 		}
 		area = height*width;
 		adder.initialized = false;
-	    //cout<<"inside adder tree "<<height<<" "<<width<<endl;
-	    //cout<<"inside adder tree "<<area<<endl;
 		// Modify layout
 		newHeight = _newHeight;
 		newWidth = _newWidth;
@@ -140,17 +140,35 @@ void AdderTree::CalculateLatency(double numRead, int numUnitAdd, double _capLoad
 			j = numUnitAdd;
 		}
 
-		while (i != 0) {   // calculate the total # of full adder in each Adder Tree
-			numAdderEachStage = ceil(j/2);
-			adder.Initialize(numBitEachStage, numAdderEachStage, clkFreq);   
-			adder.CalculateLatency(1e20, _capLoad, 1);
-			readLatency += adder.readLatency;
-			numBitEachStage += 1;
-			j = ceil(j/2);
-			i -= 1;
-			
-			adder.initialized = false;
+		// 1.4 update: adder tree delay updated
+		numAdderEachStage = ceil(j/2);
+		adder.Initialize(numBitEachStage, numAdderEachStage, clkFreq); 
+		adder.CalculateLatency(1e20, _capLoad, 1);
+		readLatency += adder.readLatency;
+		numBitEachStage += 1;
+		j = ceil(j/2);
+		i -= 1;
+		adder.initialized = false;
+
+		if (i>0) {
+			while (i != 0) {   // calculate the total # of full adder in each Adder Tree
+				numAdderEachStage = ceil(j/2);
+				adder.Initialize(2, numAdderEachStage, clkFreq);   
+				adder.CalculateLatency(1e20, _capLoad, 1);
+				readLatency += adder.readLatency;
+				numBitEachStage += 1;
+				j = ceil(j/2);
+				i -= 1;
+				
+				adder.initialized = false;
+			}
 		}
+
+		//Anni update
+		if (param->synchronous) {
+			readLatency  = ceil(readLatency*clkFreq);	//#cycles
+		}
+
         readLatency *= numRead;		
 	}
 }
@@ -167,7 +185,7 @@ void AdderTree::CalculatePower(double numRead, int numUnitAdd) {
 		int numAdderEachTree = 0;                           // define # of Adder in each Adder Tree
 		int i = 0;
 		int j = 0;
-		//cout<<" inside addertree "<<numRead<<" "<<numUnitAdd<<endl;
+		
 		if (!numUnitAdd) {
 			i = ceil(log2(numSubcoreRow));
 			j = numSubcoreRow;
@@ -175,8 +193,7 @@ void AdderTree::CalculatePower(double numRead, int numUnitAdd) {
 			i = ceil(log2(numUnitAdd));
 			j = numUnitAdd;
 		}
-		//cout<<" inside addertree "<<i<<" "<<j<<endl;
-		//cout<<" inside addertree "<<numBitEachStage<<" "<<numAdderEachStage<<endl;
+		
 		while (i != 0) {  // calculate the total # of full adder in each Adder Tree
 			numAdderEachStage = ceil(j/2);
 			adder.Initialize(numBitEachStage, numAdderEachStage, clkFreq);     
@@ -189,7 +206,6 @@ void AdderTree::CalculatePower(double numRead, int numUnitAdd) {
 			
 			adder.initialized = false;
 		}
-		//cout<<" inside addertree "<<numAdderTree<<" "<<numRead<<endl;
 		readDynamicEnergy *= numAdderTree;	
 		readDynamicEnergy *= numRead;
 		leakage *= numAdderTree;

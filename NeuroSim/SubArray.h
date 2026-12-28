@@ -66,7 +66,6 @@
 #include "MultilevelSAEncoder.h"
 #include "SarADC.h"
 #include "LevelShifter.h"
-#include "Buffer.h"
 
 using namespace std;
 
@@ -129,13 +128,12 @@ public:
 	bool BNNparallelMode;      
 	bool XNORsequentialMode;      
 	bool XNORparallelMode;    
-	bool SARADC;                // true: use sar adc; false: use MLSA
+	bool SARADC;                // true: use sar adc; false: use MLSA	
 	bool currentMode;
 	bool validated;
-	int WeDummyCol;
-	int levelOutput;
-	int ADCmode;
 
+	int levelOutput;
+	
 	ReadCircuitMode readCircuitMode;
 	int numWriteCellPerOperationFPGA;   // Parameter for SRAM
 	int numWriteCellPerOperationMemory;
@@ -146,8 +144,6 @@ public:
 	int numReadCellPerOperationFPGA;    // Parameter for SRAM
 	int numReadCellPerOperationMemory;  // Parameter for SRAM
 	int numReadCellPerOperationNeuro;   // Parameter for SRAM (use numBitPerCell cells to represent one D)
-	int outputprecision;
-	int outputwidth;
 	bool parallelWrite; // Parameter for crossbar RRAM in neuro mode
 	bool FPGA;
 	bool LUT_dynamic;   // Parameter for FPGA
@@ -166,6 +162,14 @@ public:
 	
 	bool trainingEstimation, parallelTrans;
 	int levelOutputTrans, numRowMuxedTrans, numReadPulseTrans;
+	
+	// 1.4 update : parameters for buffer insertion
+	double widthInvN, widthInvP;
+	double wInv, hInv, drivecapin, drivecapout, sectionres, targetdriveres;
+	
+	// Anni update
+	int numRowParallel, numAdd; 
+	double leakageSRAMInUse;
 
 	/* Circuit Modules */
 	LevelShifter			 wllevelshifter;
@@ -194,9 +198,6 @@ public:
 	MultilevelSenseAmp       multilevelSenseAmp;
 	MultilevelSAEncoder      multilevelSAEncoder;
 	SarADC                   sarADC;
-	RowDecoder               LUDecoder;
-	DFF                      LUBuffer;
-    Adder                    dummyAdd;
 };
 
 #endif /* SUBARRAY_H_ */

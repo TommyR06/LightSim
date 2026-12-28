@@ -84,8 +84,6 @@ public:
 	double widthAccessCMOS;	/* The gate width of CMOS access transistor, Unit: F */
 	double widthSRAMCellNMOS;	/* The gate width of NMOS in SRAM cells, Unit: F */
 	double widthSRAMCellPMOS;	/* The gate width of PMOS in SRAM cells, Unit: F */
-	// added by cong
-	int cellBit;
 };
 
 #endif /* MEMCELL_H_ */

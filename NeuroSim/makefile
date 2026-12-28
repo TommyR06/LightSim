@@ -40,12 +40,13 @@
 
 MAINS := main.cpp
 ALLSRC := $(wildcard *.cpp)
-SRC := $(filter-out $(MAINS) neurosim.cpp,$(ALLSRC))
+SRC := $(filter-out $(MAINS),$(ALLSRC))
 ALLOBJ := $(ALLSRC:.cpp=.o)
 OBJ := $(SRC:.cpp=.o)
 
 CXX := g++
 CXXFLAGS := -fopenmp -O3 -std=c++0x -w	# -w disables warnings
+
 .PHONY: all clean
 all: $(MAINS:.cpp=)
 
