@@ -1,0 +1,21 @@
+{
+  "name": "lightsim-dev",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "dev",
+
+  "mounts": [
+    "source=lightsim-claude-config,target=/home/dev/.claude,type=volume"
+  ],
+
+  "remoteEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/dev/.claude"
+  },
+
+  "postCreateCommand": "pip install --no-cache-dir -r requirements.txt && cd NeuroSim && make",
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["anthropic.claude-code"]
+    }
+  }
+}
