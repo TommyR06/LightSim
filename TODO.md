@@ -22,6 +22,33 @@ Open tasks and questions for LightSim. Tick items when done.
 - [x] Save the default LeNet-5 output as a baseline and compare against it after model changes.
 - [ ] Push `setup/devcontainer` to the fork. It currently exists only on this machine.
 
+- [ ] Test LightSim with Python 3.11 (needed by NeuroSim V1.5 and by current PyTorch builds for AMD GPUs).
+      All pinned packages have Python 3.11 builds. Needs changes in `.devcontainer/` and the smoke test.
+- [ ] Check whether the PC's AMD GPU (Radeon 860M, gfx1152) can be used from WSL2 and the devcontainer
+      through ROCm (librocdxg). Optional: everything must also run on the CPU.
+
+## NeuroSim V1.5
+
+Findings from a trial build of LightSim on the V1.5 C++ code (`2DInferenceV1.5-dev`, commit `9825ef4`).
+Default LeNet-5 run: latency 11.35 -> 8.45 us, energy 7.52 -> 7.93 uJ, area unchanged.
+
+- [ ] Decide how and when to move from the current 1.3-based copy to V1.5.
+- [ ] Units: V1.5 sets `param->synchronous = true`, so latencies are returned in clock cycles, but LightSim
+      expects seconds. Decide whether to set it to false or convert.
+- [ ] Missing inputs: the V1.5 `Buffer` reads `widthAccessCMOS`, `widthSRAMCellNMOS`, `widthSRAMCellPMOS` and
+      `minSenseVoltage` from `MemCell`, which LightSim never sets. Read latency becomes NaN.
+- [ ] Uninitialised value in official V1.4 and V1.5: `Buffer` uses `senseAmp` latency and energy but never calls
+      `senseAmp.CalculateArea()`, which is where `capLoad` is computed. Results are sometimes nonsense (~1e97).
+      Adding that call gave stable results in a test. The 1.3 code is not affected. Report to NeuroSim.
+- [ ] `Technology.cpp`, 90 nm LSTP: LightSim has `capIdealGate = 1.5413e-10`, official 1.3 and 1.5 have
+      `1.5413e-9`. Probably a typo; affects 90 nm runs only. If confirmed, propose a PR to LightSim.
+
+## Accuracy simulation
+
+- [ ] Build an accuracy simulation for photonic hardware, following the modular structure of NeuroSim V1.5.
+      It must support training later, to compensate for photonic non-idealities.
+- [ ] Train LeNet-5 (MNIST) and VGG8 (CIFAR-10) ourselves; V1.5 does not ship the CIFAR weights.
+
 ## Model: likely bugs
 
 - [ ] `print_PPA` in `src/MZI_ADEPT/MZI.py`: "Compute efficiency TOPS/mm^2" divides by energy instead of
