@@ -31,7 +31,7 @@ info() {
 echo "== Environment =="
 check "user is dev"                  test "$(whoami)" = "dev"
 check "HOME is /home/dev"            test "$HOME" = "/home/dev"
-check "Python is 3.8"                python3 -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 8) else 1)'
+check "Python is 3.11"               python3 -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 11) else 1)'
 check "repo is mounted"              test -f "$REPO/requirements.txt"
 
 echo "== Git =="
