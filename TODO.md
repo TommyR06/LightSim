@@ -5,8 +5,8 @@ Open tasks and questions for LightSim. Tick items when done.
 ## Upstream pull request
 
 - [x] Push `fix/clean-build` to the fork and open the PR against `O-EDA/LightSim`.
-- [ ] After it is merged: merge `upstream/main` into `setup/devcontainer`. Expect small conflicts in
-      `requirements.txt`, `NeuroSim/setup.py`, `NeuroSim/makefile` and `NeuroSim/SubArray_bu.*`.
+- [ ] After it is merged: merge `upstream/main` into our `main`. Expect small conflicts in
+      the `NeuroSim/` files (keep our V1.5 version) and `requirements.txt`.
 - [ ] After it is merged or closed: remove the extra folder with `git worktree remove /home/dev/LightSim-pr`.
 
 ## Build and environment
@@ -20,9 +20,9 @@ Open tasks and questions for LightSim. Tick items when done.
 - [x] Smoke test: correct the "up to 15 minutes" comment. The default LeNet-5 run takes about 2 seconds, so
       consider running it by default.
 - [x] Save the default LeNet-5 output as a baseline and compare against it after model changes.
-- [ ] Push `setup/devcontainer` to the fork. It currently exists only on this machine.
+- [x] Push `setup/devcontainer` to the fork. It currently exists only on this machine.
 
-- [ ] Test LightSim with Python 3.11 (needed by NeuroSim V1.5 and by current PyTorch builds for AMD GPUs).
+- [x] Test LightSim with Python 3.11 (needed by NeuroSim V1.5 and by current PyTorch builds for AMD GPUs).
       All pinned packages have Python 3.11 builds. Needs changes in `.devcontainer/` and the smoke test.
 - [ ] Check whether the PC's AMD GPU (Radeon 860M, gfx1152) can be used from WSL2 and the devcontainer
       through ROCm (librocdxg). Optional: everything must also run on the CPU.
@@ -32,19 +32,27 @@ Open tasks and questions for LightSim. Tick items when done.
 Findings from a trial build of LightSim on the V1.5 C++ code (`2DInferenceV1.5-dev`, commit `9825ef4`).
 Default LeNet-5 run: latency 11.35 -> 8.45 us, energy 7.52 -> 7.93 uJ, area unchanged.
 
-- [ ] Decide how and when to move from the current 1.3-based copy to V1.5.
-- [ ] Units: V1.5 sets `param->synchronous = true`, so latencies are returned in clock cycles, but LightSim
+- [x] Decide how and when to move from the current 1.3-based copy to V1.5.
+- [x] Units: V1.5 sets `param->synchronous = true`, so latencies are returned in clock cycles, but LightSim
       expects seconds. Decide whether to set it to false or convert.
-- [ ] Missing inputs: the V1.5 `Buffer` reads `widthAccessCMOS`, `widthSRAMCellNMOS`, `widthSRAMCellPMOS` and
+- [x] Missing inputs: the V1.5 `Buffer` reads `widthAccessCMOS`, `widthSRAMCellNMOS`, `widthSRAMCellPMOS` and
       `minSenseVoltage` from `MemCell`, which LightSim never sets. Read latency becomes NaN.
 - [ ] Uninitialised value in official V1.4 and V1.5: `Buffer` uses `senseAmp` latency and energy but never calls
       `senseAmp.CalculateArea()`, which is where `capLoad` is computed. Results are sometimes nonsense (~1e97).
-      Adding that call gave stable results in a test. The 1.3 code is not affected. Report to NeuroSim.
+      Fixed in our copy. The 1.3 code is not affected. Report to NeuroSim.
+- [ ] The old 1.3-based LightSim always used 22 nm wires for the H-tree, whatever `tech_node` said, because `Param`
+      was never told the node. Fixed in our V1.5 version. Upstream still has it: report to LightSim.
+- [ ] `interconnect.input_toggle` and `output_toggle` in `config.yml` are 0.5 (random data). Measure realistic
+      values from LeNet-5 data once we have the accuracy simulation.
+- [ ] Second uninitialised value in official V1.4 and V1.5: `Technology.cpp` never sets `heightFin` at 5 and 3 nm.
+      It changes the buffer latency by a few percent. Fixed in our copy. Report to NeuroSim.
 - [ ] `Technology.cpp`, 90 nm LSTP: LightSim has `capIdealGate = 1.5413e-10`, official 1.3 and 1.5 have
       `1.5413e-9`. Probably a typo; affects 90 nm runs only. If confirmed, propose a PR to LightSim.
 
 ## Accuracy simulation
 
+- [ ] Design rule: run on the CPU by default, detect a GPU automatically and use it when present (NVIDIA on an HPC
+      cluster, possibly AMD). No hard-coded `cuda` calls. The cluster may need Apptainer instead of Docker: check.
 - [ ] Build an accuracy simulation for photonic hardware, following the modular structure of NeuroSim V1.5.
       It must support training later, to compensate for photonic non-idealities.
 - [ ] Train LeNet-5 (MNIST) and VGG8 (CIFAR-10) ourselves; V1.5 does not ship the CIFAR weights.
