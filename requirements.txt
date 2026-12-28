@@ -1,6 +1,6 @@
 easydict==1.13
 networkx==3.1
-neurosim==0.1.0
+# neurosim==0.1.0  (not on PyPI; NeuroSim is built with make)
 numpy==1.24.3
 pybind11==3.0.4
 PyYAML==6.0.2
