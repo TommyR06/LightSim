@@ -53,7 +53,7 @@
 
 using namespace std;
 
-Param::Param(int _technode, int _temp) {
+Param::Param(int _technode, int _temp) {	// LightSim: arguments, defaults in Param.h
 	/***************************************** user defined design options and parameters *****************************************/
 	operationmode = 2;     		// 1: conventionalSequential (Use several multi-bit RRAM as one synapse)
 								// 2: conventionalParallel (Use several multi-bit RRAM as one synapse)

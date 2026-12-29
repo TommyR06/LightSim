@@ -40,16 +40,29 @@ Default LeNet-5 run compared with 1.3: latency 11.35 -> 7.21 us, energy 7.518 ->
       expects seconds. Decide whether to set it to false or convert.
 - [x] Missing inputs: the V1.5 `Buffer` reads `widthAccessCMOS`, `widthSRAMCellNMOS`, `widthSRAMCellPMOS` and
       `minSenseVoltage` from `MemCell`, which LightSim never sets. Read latency becomes NaN.
-- [ ] Uninitialised value in official V1.4 and V1.5: `Buffer` uses `senseAmp` latency and energy but never calls
-      `senseAmp.CalculateArea()`, which is where `capLoad` is computed. Results are sometimes nonsense (~1e97).
-      Fixed in our copy. The 1.3 code is not affected. Report to NeuroSim.
 - [ ] Check the wire switching assumption: `interconnect.input_toggle` and `output_toggle` in `config.yml` are 0.5
       (random data, same as the old behaviour). Measure real values once LeNet-5 is trained.
-- [ ] Second uninitialised value in official V1.4 and V1.5: `Technology.cpp` never sets `heightFin` at 5 and 3 nm.
-      It changes the buffer latency by a few percent. Fixed in our copy (`formula.cpp`: use `effective_width`).
-      Report to NeuroSim.
 - [ ] `Technology.cpp`, 90 nm LSTP: LightSim has `capIdealGate = 1.5413e-10`, official 1.3 and 1.5 have
       `1.5413e-9`. Probably a typo; affects 90 nm runs only. If confirmed, propose a PR to LightSim.
+
+## Pull requests for the official NeuroSim repository
+
+None of these is reported there yet (checked 2026-12-29). Details of the first three: `NeuroSim/readme.md`.
+
+- [ ] `Buffer.cpp`: sense amplifier `capLoad` is never computed (V1.4 and later, SRAM buffers). Fixed in our copy.
+- [ ] `Buffer.cpp`: write energy uses `cell.capSRAMCell`, which is not set (V1.4 and later, SRAM buffers). Fixed in
+      our copy.
+- [ ] `formula.cpp`: `CalculateTransconductance` uses `heightFin`, not set at 5 and 3 nm (V1.4 and later). Fixed in
+      our copy.
+- [ ] `SubArray.cpp`: the flag `FPGA` is never set, but it selects how the multiplexer is sized. In our 22 nm test the
+      chip area changed by about 6% and the clock period by about 11%, depending on leftover memory. Also in V1.3.
+      **Not fixed in our copy.** LightSim does not use `SubArray`, but the standalone NeuroSim program does.
+
+## Mixed photonic and IMC chips
+
+- [ ] Goal: some layers on photonic cores (LightSim), others on IMC arrays (NeuroSim). NeuroSim's settings are global,
+      so decide how to keep them apart: separate processes, or call `configure()` before each part.
+- [ ] Turn the comparison between our standalone NeuroSim and the official one into a test in `tests/`.
 
 ## Accuracy simulation
 
@@ -65,15 +78,32 @@ Default LeNet-5 run compared with 1.3: latency 11.35 -> 7.21 us, energy 7.518 ->
       latency, so it repeats TOPS/W/mm^2. LeNet-5 prints 0.00131; expected about 0.00087.
       Propose upstream as a separate PR.
 
-- [ ] Weight DAC energy is charged for every input vector, not once per weight load. Programming latency is charged
-      once, and the ADEPT paper programs once per tile. LeNet-5: 7.51 uJ now, 4.07 uJ if charged once.
+## Model: rework the weight programming energy
 
-## Model: weight programming energy (decide before the LeNet-5 training)
+Investigate LightSim's modelling strategy first, then decide what to change. Do this before the LeNet-5 training.
 
-- [ ] Separate the energy to program the phases (once per weight load) from the power to hold them (while the weights
-      are in use). Both depend on the phase shifter type. Today `MZI.power` is 0 and `TOMZI.thermal_avg_power` is
-      never read, so phase shifters cost no energy.
-- [ ] Include moving the weights from the buffers to the photonic core (`consider_write_movement_budget` is false).
+NeuroSim's SRAM `Buffer` stores data such as layer outputs. Its write energy is not weight programming, and it stays
+valid for a photonic chip. LightSim has its own weight model in `MZI_PTC.CalculatePerformance`:
+
+| Contribution | Today | Default LeNet-5 run |
+|---|---|---|
+| Weight DACs | Counted, but once per input vector | 4.03 of 7.51 uJ |
+| Programming the phase shifters | Zero: `MZI.power` is 0 | 0 |
+| Holding the phases (volatile) | Zero: `MZI.power` is 0, `TOMZI.thermal_avg_power` (10 mW) is never read | 0 |
+| Moving weights from the buffers | Computed, off by default (`consider_write_movement_budget`) | 0 |
+
+- [ ] Weight DACs: programming latency is charged once per weight load, but energy once per input vector. The ADEPT
+      paper (arXiv 2109.01126) programs once per tile, then the DACs are idle. The LightSim paper also separates
+      programming energy (`E_we`) from the energy of the matrix-vector operations. Charged once: 4.07 uJ in total.
+- [ ] Holding power: include the whole time the weights are held, also while waiting for data. With 10 mW per phase
+      shifter the total is already 55.8 uJ, counting only the 10 ns programming and the compute cycles.
+- [ ] Phase shifter type in `config.yml`, each with its programming time, programming energy, holding power and area:
+      thermo-optic (settles in microseconds, needs holding power), fast electro-optic (about 10 ns), NOEM or
+      non-volatile (almost no holding power).
+- [ ] Decide whether weight movement should be on by default.
+- [ ] Proposed model: weight energy = moving the weights + programming (once per load) + holding power x time held.
+- [ ] List the photonic component specifications needed for better energy, latency and area estimates, and which of
+      them LightSim ignores or fixes today.
 
 ## Model: features
 

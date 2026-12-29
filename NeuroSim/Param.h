@@ -41,7 +41,7 @@
 
 class Param {
 public:
-	Param(int _technode = 22, int _temp = 300);	// technology node and temperature
+	Param(int _technode = 22, int _temp = 300);	// LightSim: technology node and temperature as arguments
 
 	int operationmode, operationmodeBack, memcelltype, accesstype, transistortype, deviceroadmap;      		
 	

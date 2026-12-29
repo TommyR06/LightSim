@@ -100,7 +100,7 @@ void Buffer::Initialize(int _numBit, int _interface_width, int _num_interface, d
 
 		// 1.4 update: add senseamp
 		senseAmp.Initialize(interface_width, false, cell.minSenseVoltage, lengthRow/interface_width, clkFreq, interface_width);
-		senseAmp.CalculateArea(0, lengthRow, NONE);	// sets capLoad, used by CalculateLatency and CalculatePower
+		senseAmp.CalculateArea(0, lengthRow, NONE);	// TR_Claude: sets capLoad, used by CalculateLatency and CalculatePower
 
 	} else {
 		dff.Initialize(numBit, clkFreq);
@@ -236,7 +236,7 @@ void Buffer::CalculatePower(double numAccessBitRead, double numRead, double numA
 			
 			// 1.4 update: read/write energy update
 			readWholeDynamicEnergy += capRow1 * tech.vdd * tech.vdd * numRow; // added for WL/BL discharging
-			writeWholeDynamicEnergy  += capSRAMCell * tech.vdd * tech.vdd * numBit;    // flip Q and Q_bar
+			writeWholeDynamicEnergy  += capSRAMCell * tech.vdd * tech.vdd * numBit;    // flip Q and Q_bar. TR_Claude: was cell.capSRAMCell, not set here
 			writeWholeDynamicEnergy  += capRow1 * tech.vdd * tech.vdd * numRow;	
 
 		} else {
