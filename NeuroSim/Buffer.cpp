@@ -100,7 +100,7 @@ void Buffer::Initialize(int _numBit, int _interface_width, int _num_interface, d
 
 		// 1.4 update: add senseamp
 		senseAmp.Initialize(interface_width, false, cell.minSenseVoltage, lengthRow/interface_width, clkFreq, interface_width);
-		senseAmp.CalculateArea(0, lengthRow, NONE);	// LightSim: sets capLoad, which was used uninitialised
+		senseAmp.CalculateArea(0, lengthRow, NONE);	// sets capLoad, used by CalculateLatency and CalculatePower
 
 	} else {
 		dff.Initialize(numBit, clkFreq);

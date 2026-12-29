@@ -46,7 +46,8 @@ Default LeNet-5 run compared with 1.3: latency 11.35 -> 7.21 us, energy 7.518 ->
 - [ ] Check the wire switching assumption: `interconnect.input_toggle` and `output_toggle` in `config.yml` are 0.5
       (random data, same as the old behaviour). Measure real values once LeNet-5 is trained.
 - [ ] Second uninitialised value in official V1.4 and V1.5: `Technology.cpp` never sets `heightFin` at 5 and 3 nm.
-      It changes the buffer latency by a few percent. Fixed in our copy. Report to NeuroSim.
+      It changes the buffer latency by a few percent. Fixed in our copy (`formula.cpp`: use `effective_width`).
+      Report to NeuroSim.
 - [ ] `Technology.cpp`, 90 nm LSTP: LightSim has `capIdealGate = 1.5413e-10`, official 1.3 and 1.5 have
       `1.5413e-9`. Probably a typo; affects 90 nm runs only. If confirmed, propose a PR to LightSim.
 
@@ -63,6 +64,16 @@ Default LeNet-5 run compared with 1.3: latency 11.35 -> 7.21 us, energy 7.518 ->
 - [ ] `print_PPA` in `src/MZI_ADEPT/MZI.py`: "Compute efficiency TOPS/mm^2" divides by energy instead of
       latency, so it repeats TOPS/W/mm^2. LeNet-5 prints 0.00131; expected about 0.00087.
       Propose upstream as a separate PR.
+
+- [ ] Weight DAC energy is charged for every input vector, not once per weight load. Programming latency is charged
+      once, and the ADEPT paper programs once per tile. LeNet-5: 7.51 uJ now, 4.07 uJ if charged once.
+
+## Model: weight programming energy (decide before the LeNet-5 training)
+
+- [ ] Separate the energy to program the phases (once per weight load) from the power to hold them (while the weights
+      are in use). Both depend on the phase shifter type. Today `MZI.power` is 0 and `TOMZI.thermal_avg_power` is
+      never read, so phase shifters cost no energy.
+- [ ] Include moving the weights from the buffers to the photonic core (`consider_write_movement_budget` is false).
 
 ## Model: features
 

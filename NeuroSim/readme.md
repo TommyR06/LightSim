@@ -8,7 +8,8 @@ LightSim adds `setup.py`, this file and `python/` (the Python binding), and chan
 - `Param.h`, `Param.cpp`: the technology node and temperature are constructor arguments.
 - `Buffer.cpp`: compute the sense amplifier capacitance before it is used, and use the buffer's own SRAM cell
   capacitance for the write energy (the value read from `cell` is never set here).
-- `Technology.cpp`: set the fin height at 5 and 3 nm, which was used uninitialised.
+- `formula.cpp`: `CalculateTransconductance` uses `effective_width`, like the other FinFET formulas. It used the fin
+  height, which is not set at 5 and 3 nm.
 
 To see the exact changes: `git log -p -- NeuroSim`. The first V1.5 commit holds the unmodified code.
 

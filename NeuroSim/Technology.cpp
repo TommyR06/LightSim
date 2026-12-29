@@ -1003,7 +1003,6 @@ void Technology::Initialize(int _featureSizeInNano, DeviceRoadmap _deviceRoadmap
 
 				// 1.4 update: height is not needed as long as effective width is specified
 				effective_width = 106.0*1e-9;	
-				heightFin = (effective_width - widthFin)/2;	// LightSim: was never set, but CalculateTransconductance uses it
 				max_fin_num =2;		
 
 				capIdealGate = caplist[3] * 1E-18 / (effective_width );
@@ -1080,7 +1079,6 @@ void Technology::Initialize(int _featureSizeInNano, DeviceRoadmap _deviceRoadmap
 
 				// 1.4 update: height is not needed as long as effective width is specified
 				effective_width = 101.0*1e-9;
-				heightFin = (effective_width - widthFin)/2;	// LightSim: was never set, but CalculateTransconductance uses it
 				max_fin_num =2;	
 				
 				capIdealGate = caplist[4] * 1E-18 / (effective_width);   //6.44E-10; //8.91E-10;

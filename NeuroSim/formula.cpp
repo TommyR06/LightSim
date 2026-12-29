@@ -1384,7 +1384,7 @@ double CalculateTransconductance(double width, int type, Technology tech) {
 		widthEff = width;
 	} else if ((tech.featureSize <= 14 * 1e-9) && (tech.featureSize >= 3 * 1e-9)) {
 		width = width/(2 * tech.featureSize);
-		widthEff = int(ceil(width))*(2*tech.heightFin + tech.widthFin);
+		widthEff = int(ceil(width))*tech.effective_width;	// heightFin is not set at 5 and 3 nm
 	} else {
 		width = width/(2 * tech.featureSize);
 		widthEff = int(ceil(width))*tech.effective_width*tech.max_sheet_num/tech.max_fin_per_GAA;       
