@@ -145,7 +145,7 @@ public:
 	int numReadCellPerOperationMemory;  // Parameter for SRAM
 	int numReadCellPerOperationNeuro;   // Parameter for SRAM (use numBitPerCell cells to represent one D)
 	bool parallelWrite; // Parameter for crossbar RRAM in neuro mode
-	bool FPGA;
+	bool FPGA = false;	// TR_Claude: was never set, but Mux uses it to choose the transistor widths
 	bool LUT_dynamic;   // Parameter for FPGA
 	bool backToBack;    // Parameter for FPGA Mux (2 Mux triangles can combine into a Mux rectangle)
 	int numLut; // Parameter for FPGA
