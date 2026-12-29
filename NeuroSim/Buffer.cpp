@@ -235,7 +235,7 @@ void Buffer::CalculatePower(double numAccessBitRead, double numRead, double numA
 			
 			// 1.4 update: read/write energy update
 			readWholeDynamicEnergy += capRow1 * tech.vdd * tech.vdd * numRow; // added for WL/BL discharging
-			writeWholeDynamicEnergy  += cell.capSRAMCell * tech.vdd * tech.vdd * numBit;    // flip Q and Q_bar
+			writeWholeDynamicEnergy  += capSRAMCell * tech.vdd * tech.vdd * numBit;    // flip Q and Q_bar
 			writeWholeDynamicEnergy  += capRow1 * tech.vdd * tech.vdd * numRow;	
 
 		} else {
