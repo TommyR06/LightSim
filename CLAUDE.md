@@ -1,7 +1,7 @@
 # LightSim project instructions
 
 ## Environment
-- Work inside the devcontainer. Python 3.8, user `dev`, home `/home/dev`.
+- Work inside the devcontainer. Python 3.11, user `dev`, home `/home/dev`.
 - NeuroSim is built as a Python module with `pip install --no-build-isolation ./NeuroSim`.
   `main` is built with `make -C NeuroSim`.
 
