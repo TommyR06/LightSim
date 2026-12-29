@@ -7,7 +7,10 @@ Open tasks and questions for LightSim. Tick items when done.
 - [x] Push `fix/clean-build` to the fork and open the PR against `O-EDA/LightSim`.
 - [ ] After it is merged: merge `upstream/main` into our `main`. Expect small conflicts in
       the `NeuroSim/` files (keep our V1.5 version) and `requirements.txt`.
-- [ ] After it is merged or closed: remove the extra folder with `git worktree remove /home/dev/LightSim-pr`.
+- [ ] Small PR to LightSim: the H-tree always uses 22 nm wires, whatever `tech_node` says in `config.yml`. `HTree.cpp`
+      reads `param->wireWidth` and `param->unitLengthWireResistance`, and `Param.cpp` hardcodes `technode = 22` and
+      `wireWidth = 40`. Fixed in our V1.5 version, but upstream (1.3-based) needs its own fix. At 32 nm, correct wires
+      alone lower the H-tree latency by about 30%.
 
 ## Build and environment
 
@@ -29,8 +32,8 @@ Open tasks and questions for LightSim. Tick items when done.
 
 ## NeuroSim V1.5
 
-Findings from a trial build of LightSim on the V1.5 C++ code (`2DInferenceV1.5-dev`, commit `9825ef4`).
-Default LeNet-5 run: latency 11.35 -> 8.45 us, energy 7.52 -> 7.93 uJ, area unchanged.
+LightSim runs on the V1.5 C++ code (`2DInferenceV1.5-dev`, commit `9825ef4`); see `NeuroSim/readme.md`.
+Default LeNet-5 run compared with 1.3: latency 11.35 -> 7.21 us, energy 7.518 -> 7.505 uJ, area unchanged.
 
 - [x] Decide how and when to move from the current 1.3-based copy to V1.5.
 - [x] Units: V1.5 sets `param->synchronous = true`, so latencies are returned in clock cycles, but LightSim
@@ -40,10 +43,8 @@ Default LeNet-5 run: latency 11.35 -> 8.45 us, energy 7.52 -> 7.93 uJ, area unch
 - [ ] Uninitialised value in official V1.4 and V1.5: `Buffer` uses `senseAmp` latency and energy but never calls
       `senseAmp.CalculateArea()`, which is where `capLoad` is computed. Results are sometimes nonsense (~1e97).
       Fixed in our copy. The 1.3 code is not affected. Report to NeuroSim.
-- [ ] The old 1.3-based LightSim always used 22 nm wires for the H-tree, whatever `tech_node` said, because `Param`
-      was never told the node. Fixed in our V1.5 version. Upstream still has it: report to LightSim.
-- [ ] `interconnect.input_toggle` and `output_toggle` in `config.yml` are 0.5 (random data). Measure realistic
-      values from LeNet-5 data once we have the accuracy simulation.
+- [ ] Check the wire switching assumption: `interconnect.input_toggle` and `output_toggle` in `config.yml` are 0.5
+      (random data, same as the old behaviour). Measure real values once LeNet-5 is trained.
 - [ ] Second uninitialised value in official V1.4 and V1.5: `Technology.cpp` never sets `heightFin` at 5 and 3 nm.
       It changes the buffer latency by a few percent. Fixed in our copy. Report to NeuroSim.
 - [ ] `Technology.cpp`, 90 nm LSTP: LightSim has `capIdealGate = 1.5413e-10`, official 1.3 and 1.5 have
