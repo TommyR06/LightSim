@@ -2,15 +2,19 @@
 
 Open tasks and questions for LightSim. Tick items when done.
 
-## Upstream pull request
+## Pull requests for LightSim
+
+Rule: a fix that deserves a pull request also gets its own branch, with only that fix, based on the unmodified upstream
+code. LightSim: from `upstream/main`, named `fix/...`. NeuroSim: from `707afd0`, named `neurosim-fix/...`. If the pull
+request is not open yet, list the branch in this file.
 
 - [x] Push `fix/clean-build` to the fork and open the PR against `O-EDA/LightSim`.
 - [ ] After it is merged: merge `upstream/main` into our `main`. Expect small conflicts in
       the `NeuroSim/` files (keep our V1.5 version) and `requirements.txt`.
 - [ ] Small PR to LightSim: the H-tree always uses 22 nm wires, whatever `tech_node` says in `config.yml`. `HTree.cpp`
       reads `param->wireWidth` and `param->unitLengthWireResistance`, and `Param.cpp` hardcodes `technode = 22` and
-      `wireWidth = 40`. Fixed in our V1.5 version, but upstream (1.3-based) needs its own fix. At 32 nm, correct wires
-      alone lower the H-tree latency by about 30%.
+      `wireWidth = 40`. Fixed in our V1.5 version, but upstream (1.3-based) needs its own fix, so there is no
+      branch yet. At 32 nm, correct wires alone lower the H-tree latency by about 30%.
 
 ## Build and environment
 
@@ -47,16 +51,18 @@ Default LeNet-5 run compared with 1.3: latency 11.35 -> 7.21 us, energy 7.518 ->
 
 ## Pull requests for the official NeuroSim repository
 
-None of these is reported there yet (checked 2026-12-29). Details of the first three: `NeuroSim/readme.md`.
+None of these is reported there yet (checked 2026-12-29). All are fixed in our copy; details in `NeuroSim/readme.md`.
+Each branch holds one commit on top of `707afd0` (unmodified V1.5), so `git show <branch>` is the whole change.
 
-- [ ] `Buffer.cpp`: sense amplifier `capLoad` is never computed (V1.4 and later, SRAM buffers). Fixed in our copy.
-- [ ] `Buffer.cpp`: write energy uses `cell.capSRAMCell`, which is not set (V1.4 and later, SRAM buffers). Fixed in
-      our copy.
-- [ ] `formula.cpp`: `CalculateTransconductance` uses `heightFin`, not set at 5 and 3 nm (V1.4 and later). Fixed in
-      our copy.
-- [ ] `SubArray.cpp`: the flag `FPGA` is never set, but it selects how the multiplexer is sized. In our 22 nm test the
-      chip area changed by about 6% and the clock period by about 11%, depending on leftover memory. Also in V1.3.
-      **Not fixed in our copy.** LightSim does not use `SubArray`, but the standalone NeuroSim program does.
+- [ ] Open PR: `neurosim-fix/buffer-sense-amp-cap`. `capLoad` is never computed (V1.4 and later, SRAM buffers).
+- [ ] Open PR: `neurosim-fix/buffer-write-energy`. `cell.capSRAMCell` is not set (V1.4 and later, SRAM buffers).
+- [ ] Open PR: `neurosim-fix/finfet-transconductance`. `heightFin` is not set at 5 and 3 nm (V1.4 and later).
+      Its effect on the buffer is only visible together with `buffer-sense-amp-cap`.
+- [ ] Open PR: `neurosim-fix/subarray-fpga-flag`. The flag that selects the multiplexer size is never set (also in
+      V1.3). It affects default runs.
+
+To move a branch to a fork of NeuroSim, whose folder is `NeuroSIM/`:
+`git format-patch -1 --relative=NeuroSim --stdout <branch>`, then in the fork `git am --directory=NeuroSIM`.
 
 ## Mixed photonic and IMC chips
 
